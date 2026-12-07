@@ -7,6 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.ResourceAccessException;
+import feign.FeignException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -52,5 +53,25 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleResourceAccessException(ResourceAccessException ex) {
      return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
          .body(Map.of("message", "Another service could not be reached please try again"));
+    }
+
+    @ExceptionHandler(ServiceUnavailableException.class)
+    public ResponseEntity<Map<String, String>> handleServiceUnavailable(ServiceUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .body(Map.of("message", ex.getMessage()));
+    }
+
+    // inventory-service said 409 -- a line is short
+    @ExceptionHandler(FeignException.Conflict.class)
+    public ResponseEntity<Map<String, String>> handleFeignConflict(FeignException.Conflict ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(Map.of("message", "One of your items is out of stock"));
+    }
+
+    // product-service said 404 -- product doesn't exist
+    @ExceptionHandler(FeignException.NotFound.class)
+    public ResponseEntity<Map<String, String>> handleFeignNotFound(FeignException.NotFound ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(Map.of("message", "One of the products was not found"));
     }
 }

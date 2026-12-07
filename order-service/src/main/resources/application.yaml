@@ -18,19 +18,50 @@ app:
   cors:
     allowed-origin: http://localhost:3000
 
-services:
-  product:
-    url: http://localhost:8080
-  inventory:
-    url: http://localhost:8082
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 1000
+            read-timeout: 2000
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        register-health-indicator: true
+        ignore-exceptions:
+          - feign.FeignException$BadRequest
+          - feign.FeignException$NotFound
+          - feign.FeignException$Conflict
+    instances:
+      productService:
+        base-config: default
+      inventoryService:
+        base-config: default
 
 management:
   endpoints:
     web:
       exposure:
         include: health, info
-  info:
-    env:
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
       enabled: true
 
 info:

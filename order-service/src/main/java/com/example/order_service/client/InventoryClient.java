@@ -1,36 +1,15 @@
 package com.example.order_service.client;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.RestClient;
 import java.util.List;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import com.example.order_service.dto.OrderRequest;
-import com.example.order_service.exception.OutOfStockException;
 
-@Component 
-public class InventoryClient {
-    
-    private final RestClient restClient;
+// OpenFeign client -- reserves stock with inventory-service, found through Eureka
+@FeignClient(name = "inventory-service")
+public interface InventoryClient {
 
-    public InventoryClient( @Value("${services.inventory.url}") String baseUrl) {
-        this.restClient = RestClient.builder().baseUrl(baseUrl).build();
-    }
-
-    public void reserve(List<OrderRequest> lines){
-        try {
-            restClient.post()
-               .uri("api/inventory/reserve")
-               .contentType(MediaType.APPLICATION_JSON)
-               .body(lines)
-               .retrieve()
-               .toBodilessEntity();
-        }
-        catch (HttpClientErrorException ex) {
-            throw new OutOfStockException("One of your items is out of stock");
-            // inventory-service returns 409 without identifying which line is short,
-            // so a generic message is shown to the shopper.
-    }
-  }
+    @PostMapping("/api/inventory/reserve")
+    void reserve(@RequestBody List<OrderRequest> lines);
 }
