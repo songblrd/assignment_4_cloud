@@ -4,7 +4,7 @@ warehouse:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5433/inventory_db
+    url: jdbc:postgresql://localhost:5433/product_db
     username: postgres
     password: password
   jpa:

@@ -1,8 +1,16 @@
 -- db/init/01-schema.sql
 -- Runs once, on first startup of the postgres container.
 -- Changed something? Run: docker compose down -v  then start again.
+-- One database per service(a4)
+
+CREATE DATABASE product_db;
+CREATE DATABASE inventory_db;
+CREATE DATABASE cart_db;
+CREATE DATABASE order_db;
+CREATE DATABASE notification_db;
 
 -- === product-service (owner: Marianne's A2) ===
+\connect product_db
 CREATE TABLE products (
     id        BIGSERIAL PRIMARY KEY,
     name      VARCHAR(255)   NOT NULL,
@@ -14,6 +22,7 @@ CREATE TABLE products (
 );
 
 -- === Inventory Service (owner:) ===
+\connect inventory_db
 CREATE TABLE inventory (
     id          BIGSERIAL PRIMARY KEY,
     product_id  BIGINT  NOT NULL UNIQUE,
@@ -22,6 +31,7 @@ CREATE TABLE inventory (
 
 
 -- === Cart Service (owner:) ===
+\connect cart_db
 CREATE TABLE carts (
     id BIGSERIAL PRIMARY KEY,
     status VARCHAR(50) NOT NULL
@@ -38,6 +48,7 @@ CREATE TABLE cart_items (
 CREATE INDEX idx_cart_items_cart_id ON cart_items(cart_id);
 
 -- === Order Service (owner: Marianne's A3) ===
+\connect order_db
 CREATE TABLE orders (
     id         BIGSERIAL PRIMARY KEY,
     product_id BIGINT         NOT NULL,
@@ -45,3 +56,6 @@ CREATE TABLE orders (
     total_price NUMERIC(10, 2) NOT NULL,
     status     VARCHAR(50)    NOT NULL
 );
+
+-- === notification-service === --
+-- you can just add notification service here! -- 

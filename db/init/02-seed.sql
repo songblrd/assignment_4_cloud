@@ -5,6 +5,7 @@
 -- === Products (product-service) ===
 -- stock_quantity is kept from A1/A2 but is NOT used by the store anymore:
 -- inventory-service (the inventory table below) is the source of truth for stock.
+\connect product_db
 INSERT INTO products (name, category, price, stock_quantity, image_url) VALUES
     ('Wireless Headphones', 'Audio',       89.99, 25, '/images/headphones.jpg'),
     ('Mechanical Keyboard', 'Peripherals', 119.99, 15, '/images/keyboard.jpg'),
@@ -22,6 +23,7 @@ INSERT INTO products (name, category, price, stock_quantity, image_url) VALUES
 -- === Inventory (inventory-service) ===
 -- One row per product. Game Controller (8) has 0 stock for the out-of-stock demo,
 -- Laptop Stand (10) is low stock (2), so asking for 3+ gets a 409 from inventory-service.
+\connect inventory_db
 INSERT INTO inventory (product_id, available) VALUES
     (1, 25),
     (2, 15),
