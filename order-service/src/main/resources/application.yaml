@@ -13,6 +13,13 @@ spring:
         format_sql: true
   profiles:
     active: dev
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 1000
+            read-timeout: 2000
 
 app:
   cors:
@@ -22,15 +29,6 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
-
-spring:
-  cloud:
-    openfeign:
-      client:
-        config:
-          default:
-            connect-timeout: 1000
-            read-timeout: 2000
 
 resilience4j:
   circuitbreaker:

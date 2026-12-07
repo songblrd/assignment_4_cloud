@@ -1,10 +1,8 @@
 package com.example.order_service.service;
 
 import org.springframework.stereotype.Service;
-
-import com.example.order_service.client.InventoryClient;
 import com.example.order_service.repository.OrderRepository;
-import com.example.order_service.client.ProductClient;
+import com.example.order_service.client.ResilientClients;
 import com.example.order_service.dto.OrderRequest;
 import com.example.order_service.dto.ProductResponse;
 import com.example.order_service.model.Order;
@@ -17,13 +15,11 @@ import java.util.List;
 @Service 
 public class OrderService {
     private final OrderRepository orderRepository;
-    private final ProductClient productClient;
-    private final InventoryClient inventoryClient;
+    private final ResilientClients clients;   // Feign calls wrapped in circuit breakers
 
-    public OrderService(OrderRepository orderRepository, ProductClient productClient, InventoryClient inventoryClient){
+    public OrderService(OrderRepository orderRepository, ResilientClients clients){
         this.orderRepository = orderRepository;
-        this.productClient = productClient;
-        this.inventoryClient = inventoryClient;
+        this.clients = clients;
     }
 
     public List<Order> getAllOrders() {
@@ -36,12 +32,12 @@ public class OrderService {
         }
         List<BigDecimal> prices = new ArrayList<>();
         for (OrderRequest line: lines){
-            ProductResponse product = productClient.getProduct(line.productId());
+            ProductResponse product = clients.getProduct(line.productId());
             prices.add(product.price());
             
         }
 
-        inventoryClient.reserve(lines);
+        clients.reserve(lines);
 
         List<Order> orders = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++){
