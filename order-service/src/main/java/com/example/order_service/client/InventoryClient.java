@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import com.example.order_service.dto.OrderRequest;
 
-// OpenFeign client -- reserves stock with inventory-service, found through Eureka
-@FeignClient(name = "inventory-service")
+// Inventory URL is configured per environment.
+@FeignClient(name = "inventory-service", url = "${services.inventory.url}")
 public interface InventoryClient {
 
     @PostMapping("/api/inventory/reserve")

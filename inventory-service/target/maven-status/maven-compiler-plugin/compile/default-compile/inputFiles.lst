@@ -1,0 +1,9 @@
+/workspace/src/main/java/com/example/inventory_service/InventoryServiceApplication.java
+/workspace/src/main/java/com/example/inventory_service/controller/InventoryController.java
+/workspace/src/main/java/com/example/inventory_service/dto/InventoryRequest.java
+/workspace/src/main/java/com/example/inventory_service/dto/ReserveRequest.java
+/workspace/src/main/java/com/example/inventory_service/exception/GlobalExceptionHandler.java
+/workspace/src/main/java/com/example/inventory_service/exception/OutOfStockException.java
+/workspace/src/main/java/com/example/inventory_service/model/Inventory.java
+/workspace/src/main/java/com/example/inventory_service/repository/InventoryRepository.java
+/workspace/src/main/java/com/example/inventory_service/service/InventoryService.java

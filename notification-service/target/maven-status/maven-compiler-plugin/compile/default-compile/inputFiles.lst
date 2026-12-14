@@ -1,0 +1,7 @@
+/workspace/src/main/java/com/example/notification_service/NotificationServiceApplication.java
+/workspace/src/main/java/com/example/notification_service/config/OrderEventsConfig.java
+/workspace/src/main/java/com/example/notification_service/controller/NotificationController.java
+/workspace/src/main/java/com/example/notification_service/dto/OrderCreatedMessage.java
+/workspace/src/main/java/com/example/notification_service/listener/OrderCreatedListener.java
+/workspace/src/main/java/com/example/notification_service/model/Notification.java
+/workspace/src/main/java/com/example/notification_service/repository/NotificationRepository.java

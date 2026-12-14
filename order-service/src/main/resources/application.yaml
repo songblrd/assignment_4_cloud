@@ -13,6 +13,11 @@ spring:
         format_sql: true
   profiles:
     active: dev
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: 5672
+    username: guest
+    password: guest
   cloud:
     openfeign:
       client:
@@ -20,14 +25,16 @@ spring:
           default:
             connect-timeout: 1000
             read-timeout: 2000
-  rabbitmq:
-    host: ${RABBITMQ_HOST:localhost}
-    port: 5672
-    username: guest
-    password: guest
+
 app:
   cors:
     allowed-origin: http://localhost:3000
+
+services:
+  product:
+    url: ${SERVICES_PRODUCT_URL:http://localhost:8084}
+  inventory:
+    url: ${SERVICES_INVENTORY_URL:http://localhost:8082}
 
 eureka:
   client:

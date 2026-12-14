@@ -119,7 +119,12 @@ function App() {
   }, [])
 
   async function addToCart(product) {
-    const quantity = Math.max(1, Number(quantities[product.id] ?? 1) || 1)
+    const quantity = Number(quantities[product.id] ?? 1)
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      setNotice({ type: 'error', text: 'Quantity must be a whole number greater than zero.' })
+      return
+    }
+
     setBusy(true)
     try {
       const current = cart ?? (await ensureCart())

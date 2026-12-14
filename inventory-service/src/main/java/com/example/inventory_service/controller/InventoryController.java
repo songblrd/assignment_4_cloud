@@ -14,12 +14,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import com.example.inventory_service.dto.InventoryRequest;
 import com.example.inventory_service.dto.ReserveRequest;
 import com.example.inventory_service.model.Inventory;
 import com.example.inventory_service.service.InventoryService;
-
-import jakarta.validation.Valid;
 
 // Inventory rest controller
 @RestController
@@ -79,7 +79,7 @@ public class InventoryController {
 
     // 
     @PostMapping("/reserve")
-    public ResponseEntity<Void> reserve(@Valid @RequestBody List<ReserveRequest> lines) {
+    public ResponseEntity<Void> reserve(@Valid @RequestBody List<@NotNull @Valid ReserveRequest> lines) {
         inventoryService.reserve(lines);
         return ResponseEntity.ok().build();
     }

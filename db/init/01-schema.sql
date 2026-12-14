@@ -58,4 +58,11 @@ CREATE TABLE orders (
 );
 
 -- === notification-service === --
--- you can just add notification service here! -- 
+\connect notification_db
+CREATE TABLE notifications (
+    id         BIGSERIAL PRIMARY KEY,
+    order_id   BIGINT NOT NULL UNIQUE,
+    message    VARCHAR(512) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    is_read    BOOLEAN NOT NULL DEFAULT FALSE
+);

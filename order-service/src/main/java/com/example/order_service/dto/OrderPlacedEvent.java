@@ -1,13 +1,14 @@
 package com.example.order_service.dto;
 
 import java.math.BigDecimal;
-import java.util.List;
 
-// event contract -- agreed with notification-service
+// event contract -- must match notification-service's OrderCreatedMessage.
+// one event per saved order (a multi-line checkout creates one notification per order)
 public record OrderPlacedEvent(
-    String eventType,
-    List<Long> orderIds,
-    Long cartId,          // null: cart-service doesn't send its id to order-service
-    BigDecimal total,
-    String occurredAt     // ISO-8601 timestamp
+    Long orderId,
+    Long productId,
+    String productName,
+    Integer quantity,
+    BigDecimal totalPrice,
+    String createdAt      // ISO-8601 timestamp, e.g. 2026-12-13T22:40:00Z
 ) {}

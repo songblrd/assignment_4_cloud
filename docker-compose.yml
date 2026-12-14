@@ -1,5 +1,5 @@
 services:
-  # One PostgreSQL database for the whole system, pulled from Docker Hub.
+  # One PostgreSQL container, one database per service (created + seeded from db/init).
   # Port 5433 on your machine maps to 5432 inside the container.
   postgres:
     image: postgres:16
@@ -12,6 +12,49 @@ services:
     volumes:
       - store_data:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d   # 01-schema.sql then 02-seed.sql, first start only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Message broker -- management UI on http://localhost:15672 (guest/guest)
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Eureka registry -- dashboard on http://localhost:8761
+  discovery-server:
+    build: ./discovery-server
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    healthcheck:
+      # port check with bash only -- the JRE image may not have curl/wget
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8761' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  # the single entry point -- the browser only calls http://localhost:8080
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_URL: http://discovery-server:8761/eureka
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+    restart: on-failure
 
   product-service:
     build: ./product-service
@@ -22,8 +65,13 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: password
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      EUREKA_URL: http://discovery-server:8761/eureka
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
     restart: on-failure
 
   inventory-service:
@@ -35,8 +83,13 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: password
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      EUREKA_URL: http://discovery-server:8761/eureka
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
     restart: on-failure
 
   order-service:
@@ -48,12 +101,16 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: password
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
-      SERVICES_PRODUCT_URL: http://product-service:8084
-      SERVICES_INVENTORY_URL: http://inventory-service:8082
+      EUREKA_URL: http://discovery-server:8761/eureka
+      SPRING_RABBITMQ_HOST: rabbitmq
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
     depends_on:
-      - postgres
-      - product-service
-      - inventory-service
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     restart: on-failure
 
   cart-service:
@@ -66,9 +123,31 @@ services:
       SPRING_DATASOURCE_PASSWORD: password
       SPRING_JPA_HIBERNATE_DDL_AUTO: validate
       SERVICES_ORDER_URL: http://order-service:8081
+      EUREKA_URL: http://discovery-server:8761/eureka
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
     depends_on:
-      - postgres
-      - order-service
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+    restart: on-failure
+
+  notification-service:
+    build: ./notification-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_RABBITMQ_HOST: rabbitmq
+      EUREKA_URL: http://discovery-server:8761/eureka
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-server:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     restart: on-failure
 
   frontend:
@@ -76,10 +155,7 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      - product-service
-      - inventory-service
-      - order-service
-      - cart-service
+      - api-gateway
 
 volumes:
   store_data:

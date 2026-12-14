@@ -1,7 +1,5 @@
-// Every call the storefront makes to the backend lives in this file.
-// A4: the browser calls ONLY the api-gateway, which routes each path to the right service through Eureka.
-// localhost because this code runs in the shopper's browser, not inside Docker.
-
+// These URLs are reached by the shopper's browser, not by the frontend container.
+// A4: the browser calls ONLY the api-gateway, which routes each path to the right service through Eureka
 const GATEWAY_URL = 'http://localhost:8080'
 
 // Shared helper: sends the request, reads the JSON body (if any),
