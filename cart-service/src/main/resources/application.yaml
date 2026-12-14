@@ -13,14 +13,18 @@ spring:
         format_sql: true
   profiles:
     active: dev
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 1000
+            read-timeout: 2000
 
-app:
-  cors:
-    allowed-origin: http://localhost:3000
-
-services:
-  order:
-    url: http://localhost:8081
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://discovery-server:8761/eureka}
 
 management:
   endpoints:
