@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import com.example.order_service.dto.ProductResponse;
 
 // Product URL is configured per environment.
-@FeignClient(name = "product-service", url = "${services.product.url}")
+@FeignClient(name = "product-service")
 public interface ProductClient {
 
     @GetMapping("/api/products/{id}")

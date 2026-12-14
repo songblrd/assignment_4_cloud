@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import com.example.order_service.dto.OrderRequest;
 
 // Inventory URL is configured per environment.
-@FeignClient(name = "inventory-service", url = "${services.inventory.url}")
+@FeignClient(name = "inventory-service")
 public interface InventoryClient {
 
     @PostMapping("/api/inventory/reserve")

@@ -54,7 +54,7 @@ docker compose up --build
 
   CORS is configured once, in the gateway.
 - **Resilience:** order-service's OpenFeign calls to product-service and inventory-service have timeouts
-  (1 s connect / 2 s read) and Resilience4j circuit breakers. When a service is down, checkout fails fast with **503**.
+  and Resilience4j circuit breakers. When a service is down, checkout fails fast with **503**.
   Out-of-stock (409) is not counted as a failure. Breaker state (CLOSED / OPEN / HALF_OPEN) is shown at
   order-service's `/actuator/health`.
 - **Order event:** after saving, order-service publishes to exchange `orders.exchange` with routing key
