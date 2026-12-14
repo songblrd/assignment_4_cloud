@@ -21,6 +21,10 @@ spring:
             connect-timeout: 1000
             read-timeout: 2000
 
+app:
+  cors:
+    allowed-origin: http://localhost:3000
+
 eureka:
   client:
     service-url:
