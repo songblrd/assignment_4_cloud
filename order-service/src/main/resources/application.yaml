@@ -20,7 +20,11 @@ spring:
           default:
             connect-timeout: 1000
             read-timeout: 2000
-
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: 5672
+    username: guest
+    password: guest
 app:
   cors:
     allowed-origin: http://localhost:3000
